@@ -94,14 +94,22 @@ there is none. Ignore any result whose author is not the employee.
    `python3 ${CLAUDE_SKILL_DIR}/scripts/audit_worklogs.py range [--start D --end D] [--timezone TZ]`
    It prints the `jql`, `startedAfter` and `startedBefore` values to use,
    plus `inProgressJql` (one query per weekday), `catchAllJql`,
-   `ticketFields`, `slackAfter`, `slackBefore` and `slackEnabled`.
+   `ticketFields` or `detectFieldsJql`, `slackAfter`, `slackBefore` and
+   `slackEnabled`.
 3. Run the JQL with `searchJiraIssuesUsingJql`, fetching every page.
+   If `range` printed `detectFieldsJql` instead of `ticketFields`, run it
+   once with `maxResults: 1` and `view: "evidence"` (no `fields`), save the
+   response exactly as returned to `$WORKDIR/fields.json`, and run
+   `python3 ${CLAUDE_SKILL_DIR}/scripts/audit_worklogs.py fields --input $WORKDIR/fields.json`.
+   Use its `ticketFields`, and its `start` and `end` lists (each item has
+   the field `name` and `id`) in step 4. Never type a field ID yourself.
 4. For each date in `inProgressJql`, and once for `catchAllJql` if it is printed, run the JQL
    with `searchJiraIssuesUsingJql` (`fields`: `ticketFields` plus
    `"assignee"`), fetching every page. For each issue keep `key`, `summary`,
    `start` (the first non-empty start field, `YYYY-MM-DD`) and `end` (the
-   first non-empty end field). Custom fields appear under
-   `fields.customFields`. Note the employee's `assignee.timeZone` (their Jira
+   first non-empty end field), checking the fields in the listed order.
+   A custom field's value is at `fields.customFields["<name>"].value`; a
+   standard one such as `duedate` is at `fields.<id>`. Note the employee's `assignee.timeZone` (their Jira
    profile timezone) for `--jira-timezone`; if no result carries it, leave
    `--jira-timezone` out (the audit timezone is used). Then run
    `python3 ${CLAUDE_SKILL_DIR}/scripts/local_sessions.py --start D --end D [--timezone TZ] > $WORKDIR/sessions.json`

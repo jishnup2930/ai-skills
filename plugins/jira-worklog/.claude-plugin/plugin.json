@@ -1,7 +1,7 @@
 {
   "name": "jira-worklog",
   "displayName": "Jira Worklog Auditor",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Audits the signed-in employee's Jira worklogs, proposes corrections, and applies only individually approved, verified changes through the company Jira MCP connection",
   "author": {
     "name": "AI Platform Team"

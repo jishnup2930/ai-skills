@@ -273,10 +273,42 @@ def _resolve_range(args: argparse.Namespace, tz: str) -> tuple[date, date]:
     return default_date_range(datetime.now(ZoneInfo(tz)).date())
 
 
+FIELD_ID = re.compile(r"[a-z0-9_]+")  # e.g. duedate, customfield_12345; anything else is a display name
+DETECT_FIELDS_JQL = "assignee = currentUser() ORDER BY updated DESC"
+
+
+def ticket_fields(config: dict[str, Any], response: Any = None) -> dict[str, Any]:
+    """Resolve the configured ticket date fields to Jira field IDs.
+
+    Field IDs differ per Jira site, so the config holds display names such as
+    "Target start". An evidence-view search lists custom fields by name with
+    their ID, which is where the IDs come from. Names that cannot be found are
+    returned under ``notFound`` and simply not used.
+    """
+    by_name: dict[str, str] = {}
+    nodes = response.get("issues", {}).get("nodes", []) if isinstance(response, dict) else []
+    for issue in nodes:
+        custom = (issue.get("fields") or {}).get("customFields") or {}
+        for name, f in custom.items():
+            if isinstance(f, dict) and isinstance(f.get("id"), str):
+                by_name.setdefault(name, f["id"])
+    out: dict[str, Any] = {"ticketFields": ["summary"], "start": [], "end": [], "notFound": []}
+    for side in ("start", "end"):
+        for name in config["ticket_date_fields"][side]:
+            fid = name if FIELD_ID.fullmatch(name) else by_name.get(name)
+            if fid is None:
+                out["notFound"].append(name)
+                continue
+            out[side].append({"name": name, "id": fid})
+            if fid not in out["ticketFields"]:
+                out["ticketFields"].append(fid)
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     """Command-line entry point."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=["range", "audit"])
+    parser.add_argument("command", choices=["range", "fields", "audit"])
     parser.add_argument("--input", help="raw MCP data collected by Claude (JSON)")
     parser.add_argument("--config", action="append", default=[],
                         help="override config file(s), merged in order")
@@ -310,8 +342,11 @@ def main(argv: list[str] | None = None) -> int:
             window["slackEnabled"] = bool(config.get("slack_evidence", True))
             if config["catch_all_jql"]:
                 window["catchAllJql"] = config["catch_all_jql"]
-            fields = config["ticket_date_fields"]
-            window["ticketFields"] = ["summary", *fields["start"], *fields["end"]]
+            names = [*config["ticket_date_fields"]["start"], *config["ticket_date_fields"]["end"]]
+            if all(FIELD_ID.fullmatch(n) for n in names):
+                window["ticketFields"] = ticket_fields(config)["ticketFields"]
+            else:
+                window["detectFieldsJql"] = DETECT_FIELDS_JQL
             statuses = ", ".join(f'"{x}"' for x in config["in_progress_statuses"])
             window["inProgressJql"] = {
                 day.isoformat(): (f'assignee WAS currentUser() ON "{day}" AND status WAS IN '
@@ -321,7 +356,11 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(window, indent=2))
             return 0
         if not args.input:
-            raise AuditorError("--input is required for audit")
+            raise AuditorError(f"--input is required for {args.command}")
+        if args.command == "fields":
+            response = json.loads(Path(args.input).read_text(encoding="utf-8"))
+            print(json.dumps(ticket_fields(config, response), indent=2))
+            return 0
         data = json.loads(Path(args.input).read_text(encoding="utf-8"))
         sessions = []
         if args.sessions:

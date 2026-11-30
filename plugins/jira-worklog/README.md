@@ -136,7 +136,7 @@ Defaults are in [config/defaults.json](skills/jira-worklog/config/defaults.json)
 | `daily_target_seconds` | 25200 (7h) | Daily target |
 | `individual_limit_seconds` | 25200 (7h) | Largest single entry before it's flagged |
 | `in_progress_statuses` | In Progress, In Development | Statuses that count as "working on it" |
-| `ticket_date_fields` | start: none; end: `duedate` | Ticket start and end date fields. Add your site's custom field IDs in your own config |
+| `ticket_date_fields` | start: Target start; end: Due date, Target end | Ticket date fields, by display name. Their IDs are looked up on your Jira site at each run |
 | `catch_all_jql` | empty (off) | JQL that finds your catch-all ticket, e.g. `assignee = currentUser() AND summary ~ "Support"` |
 | `slack_evidence` | true | Organisation can switch Slack off |
 | `writes_enabled` | **false** | Organisation switch for writing to Jira |
@@ -151,8 +151,8 @@ Override per organisation (`JIRA_WORKLOG_AUDITOR_CONFIG`), per employee
   you which one to delete in Jira yourself.
 - **Suggested hours are estimates.** Session time isn't the same as hours
   worked.
-- **Custom date fields and the catch-all ticket are site-specific.** Set
-  them in your own config file; they are not shipped in this repo.
+- **The catch-all ticket is site-specific.** Set `catch_all_jql` in your
+  own config file. Date field IDs are found automatically by name.
 - **Holidays must be configured.** There's no built-in holiday calendar.
 - **Changing logged time also changes the ticket's remaining estimate**
   (normal Jira behaviour).
@@ -178,9 +178,11 @@ Tests use made-up data and a fake Jira; they never contact Jira.
 
 ## Changelog
 
+- **0.8.0:** ticket date fields are set by name (Target start, Target end)
+  and their IDs are looked up on your Jira site at each run, so no field
+  IDs are stored or need to be shared.
 - **0.7.0:** worklog-only write guard ships with the plugin and blocks writes if it can't run;
-  no site-specific Jira field IDs in the defaults; approved new
-  entries can't push a day past the target; no double-counting of session
+  approved new entries can't push a day past the target; no double-counting of session
   time on already-logged tickets; suggestions never cross into another local
   day or end in the future; tested on Python 3.11 and 3.14.
 - **0.6.0:** fills short days as well as missing ones; checks ticket dates;

@@ -24,7 +24,7 @@
   "leave_days": [],
   "slack_evidence": true,
   "in_progress_statuses": ["In Progress", "In Development"],
-  "ticket_date_fields": {"start": [], "end": ["duedate"]},
+  "ticket_date_fields": {"start": ["Target start"], "end": ["duedate", "Target end"]},
   "catch_all_jql": "",
   "writes_enabled": false,
   "deletion_allowed": false
