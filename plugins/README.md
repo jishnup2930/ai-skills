@@ -17,11 +17,11 @@ example:
 /jira-worklog:jira-worklog 2026-10-19 2026-10-23
 ```
 
-To install a skill yourself (if your administrator has not done it for you):
+To install a skill:
 
 ```
 /plugin marketplace add jishnup2930/ai-skills
-/plugin install jira-worklog@company-ai-skills
+/plugin install jira-worklog@ai-skills
 ```
 
 To add a new skill, see [CONTRIBUTING.md](../CONTRIBUTING.md).

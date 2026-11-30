@@ -1,8 +1,8 @@
 {
-  "name": "company-ai-skills",
-  "description": "Company-wide Claude Code skills, each packaged as an independent plugin",
+  "name": "ai-skills",
+  "description": "Open-source Claude Code skills, each packaged as an independent plugin",
   "owner": {
-    "name": "AI Platform Team"
+    "name": "jishnup2930"
   },
   "plugins": [
     {

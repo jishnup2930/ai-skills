@@ -42,7 +42,7 @@ class RetrievalError(AuditorError):
 
 
 # --------------------------------------------------------------------------
-# Adapter interface. The live implementation is Claude calling the company
+# Adapter interface. The live implementation is Claude calling the
 # Jira MCP server (see references/audit-rules.md for the operation mapping);
 # unit tests inject fakes.
 # --------------------------------------------------------------------------

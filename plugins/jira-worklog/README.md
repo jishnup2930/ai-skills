@@ -10,8 +10,9 @@ with a hook: while it's installed, Claude can't make any other write through
 the Jira connector's general write tool.
 
 > **Open review:** using Slack activity and local work sessions as evidence
-> has not yet been reviewed by Legal/Compliance. Organisations can switch
-> Slack off with `"slack_evidence": false` until that review is done.
+> may need approval from your organisation's legal or compliance team before
+> you use it at work. An organisation can switch Slack off with
+> `"slack_evidence": false`.
 
 ## How to use it
 
@@ -114,11 +115,11 @@ In Claude Code:
 
 ```
 /plugin marketplace add jishnup2930/ai-skills
-/plugin install jira-worklog --marketplace jishnup2930/ai-skills
+/plugin install jira-worklog@ai-skills
 ```
 
 Restart Claude Code, then run `/jira-worklog:jira-worklog`. To update later:
-`/plugin marketplace update company-ai-skills`.
+`/plugin marketplace update ai-skills`.
 
 ## What you need
 

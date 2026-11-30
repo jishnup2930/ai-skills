@@ -7,9 +7,8 @@ change any other skill.
 
 - Check [plugins/README.md](plugins/README.md) for an existing skill that
   already covers the need.
-- Agree an owner (a team, not one person) who will review future changes.
-- If the skill touches company data or systems, identify the MCP server it
-  will use. Inspect that server's real operations; never invent tool names.
+- If the skill uses an external system, identify the MCP server it will
+  use. Inspect that server's real operations; never invent tool names.
 
 ## 2. Create the skill
 
@@ -62,8 +61,6 @@ The entry `name` must equal the `name` in `plugin.json`. Also add a row to
 - Write operations must need explicit human approval and must be verified
   after they run.
 - UK English in documentation.
-- Code that touches payment reconciliation, ledger balances or float
-  management needs a mandatory human review before merge.
 
 ## 5. Check and submit
 
@@ -73,8 +70,7 @@ python3 -m unittest discover -s plugins/<skill-name>/skills/<skill-name>/tests -
 ```
 
 Open a pull request that describes the skill, the systems it touches, the
-permissions it needs and the test results. A CODEOWNER for the skill and one
-platform maintainer must approve it.
+permissions it needs and the test results.
 
 ## 6. Changing an existing skill
 

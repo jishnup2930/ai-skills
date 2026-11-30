@@ -2,9 +2,16 @@
   "name": "jira-worklog",
   "displayName": "Jira Worklog Auditor",
   "version": "0.8.0",
-  "description": "Audits the signed-in employee's Jira worklogs, proposes corrections, and applies only individually approved, verified changes through the company Jira MCP connection",
+  "description": "Audits your own Jira worklogs, suggests what to log on short days, and applies only individually approved, verified changes through the Atlassian connector",
   "author": {
-    "name": "AI Platform Team"
+    "name": "jishnup2930"
   },
-  "keywords": ["jira", "worklog", "timesheet", "audit"]
+  "keywords": [
+    "jira",
+    "worklog",
+    "timesheet",
+    "audit"
+  ],
+  "license": "MIT",
+  "repository": "https://github.com/jishnup2930/ai-skills"
 }
