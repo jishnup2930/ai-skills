@@ -22,6 +22,7 @@
   },
   "holidays": [],
   "leave_days": [],
+  "half_day_leave": [],
   "slack_evidence": true,
   "in_progress_statuses": ["In Progress", "In Development"],
   "ticket_date_fields": {"start": ["Target start"], "end": ["duedate", "Target end"]},

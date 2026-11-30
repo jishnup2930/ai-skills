@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from worklog_core import (ISSUE_KEY_RE, AuditorError, RetrievalError, Worklog,
+from worklog_core import (ISSUE_KEY_RE, day_target, AuditorError, RetrievalError, Worklog,
                           WorklogReader, WorklogWriter, fetch_all_pages,
                           format_jira_timestamp, load_config, normalise_input,
                           parse_timestamp, seconds_to_jira)
@@ -203,7 +203,7 @@ def check_day_room(op: Operation, plan: dict[str, Any], created: dict[str, int])
         return None
     day = parse_timestamp(op.new_values["started"]).astimezone(
         ZoneInfo(plan["range"]["timezone"])).date().isoformat()
-    room = (plan["daily_target_seconds"] - plan["logged_by_day"].get(day, 0)
+    room = (day_target(plan, day) - plan["logged_by_day"].get(day, 0)
             - created.get(day, 0))
     if op.new_values["duration_seconds"] > room:
         raise ApprovalError(f"{day} would exceed the daily target: only "

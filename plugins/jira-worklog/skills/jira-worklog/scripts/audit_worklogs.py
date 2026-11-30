@@ -5,7 +5,7 @@ Usage::
 
     audit_worklogs.py range [--start D --end D] [--config PATH ...]
     audit_worklogs.py audit --input raw.json [--start D --end D]
-                            [--leave D ...] [--config PATH ...]
+                            [--leave D ...] [--half-day D ...] [--config PATH ...]
                             [--report report.md] [--plan plan.json]
 
 ``range`` prints the audit range, JQL and millisecond window to use with the
@@ -65,6 +65,7 @@ class AuditResult:
     warnings: list[str]
     other_authors_dropped: int
     daily_target_seconds: int = 25200
+    half_day_leave: list[str] = field(default_factory=list)
 
 
 def query_window(start: date, end: date, timezone: str) -> dict[str, Any]:
@@ -183,7 +184,8 @@ def run_audit(data: dict[str, Any], config: dict[str, Any], start: date,
         worklogs=logs, days=days, findings=findings,
         proposals=build_proposals(findings, logs, days),
         warnings=warnings, other_authors_dropped=dropped,
-        daily_target_seconds=config["daily_target_seconds"])
+        daily_target_seconds=config["daily_target_seconds"],
+        half_day_leave=sorted(config.get("half_day_leave", [])))
 
 
 # --------------------------------------------------------------------------
@@ -247,6 +249,7 @@ def plan_document(result: AuditResult) -> dict[str, Any]:
         "range": {"start": result.start.isoformat(), "end": result.end.isoformat(),
                   "timezone": result.timezone},
         "daily_target_seconds": result.daily_target_seconds,
+        "half_day_leave": result.half_day_leave,
         "logged_by_day": {s.day.isoformat(): s.total_seconds for s in result.days},
         "proposals": [{
             "proposal_id": p.proposal_id,
@@ -319,6 +322,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--end", help="YYYY-MM-DD (custom range)")
     parser.add_argument("--leave", action="append", default=[],
                         help="employee leave day YYYY-MM-DD (repeatable)")
+    parser.add_argument("--half-day", action="append", default=[],
+                        help="half-day leave YYYY-MM-DD: target is halved (repeatable)")
     parser.add_argument("--sessions", help="local_sessions.py output (JSON)")
     parser.add_argument("--report", help="write Markdown report here")
     parser.add_argument("--plan", help="write JSON correction plan here")
@@ -334,6 +339,8 @@ def main(argv: list[str] | None = None) -> int:
         config = load_config(args.config, overrides)
         leave = {date.fromisoformat(d).isoformat() for d in args.leave}
         config["leave_days"] = sorted(set(config["leave_days"]) | leave)
+        half = {date.fromisoformat(d).isoformat() for d in args.half_day}
+        config["half_day_leave"] = sorted(set(config.get("half_day_leave", [])) | half)
         start, end = _resolve_range(args, config["timezone"])
         if start > end:
             raise AuditorError("Start date is after end date")

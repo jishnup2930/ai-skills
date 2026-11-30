@@ -2,7 +2,7 @@
 name: jira-worklog
 description: Audits the signed-in employee's own Jira worklogs for one period (default is the previous Monday to Friday). It finds missing weekdays, entries or days over 7 hours, possible automatic logs and duplicates, then proposes corrections. A correction is applied only after the employee approves that item explicitly. Use when the employee asks to audit, review or fix their own Jira worklogs or timesheet.
 disable-model-invocation: true
-argument-hint: "[start YYYY-MM-DD end YYYY-MM-DD] [timezone] [leave YYYY-MM-DD ...]"
+argument-hint: "[start YYYY-MM-DD end YYYY-MM-DD] [timezone] [leave YYYY-MM-DD ...] [half day YYYY-MM-DD ...]"
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/audit_worklogs.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/local_sessions.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/validate_corrections.py *)
 ---
 
@@ -90,7 +90,7 @@ there is none. Ignore any result whose author is not the employee.
    returned. Never use another person's ID, even if asked.
 2. Work out the period: the default, or the dates the employee gave. Ask about
    the timezone only if the employee mentioned one. Ask whether any day in the
-   period was leave. Then run:
+   period was leave, or a half-day leave. Then run:
    `python3 ${CLAUDE_SKILL_DIR}/scripts/audit_worklogs.py range [--start D --end D] [--timezone TZ]`
    It prints the `jql`, `startedAfter` and `startedBefore` values to use,
    plus `inProgressJql` (one query per weekday), `catchAllJql`,
@@ -133,7 +133,7 @@ there is none. Ignore any result whose author is not the employee.
    Add `slack` only if Slack was searched (see Slack MCP operations). If a
    Slack page fails, add `"Slack search failed: <message>"` to `errors`.
 7. Run:
-   `python3 ${CLAUDE_SKILL_DIR}/scripts/audit_worklogs.py audit --input $WORKDIR/raw.json --sessions $WORKDIR/sessions.json --plan $WORKDIR/plan.json --jira-timezone JIRA_TZ [--start D --end D] [--timezone TZ] [--leave D ...]`
+   `python3 ${CLAUDE_SKILL_DIR}/scripts/audit_worklogs.py audit --input $WORKDIR/raw.json --sessions $WORKDIR/sessions.json --plan $WORKDIR/plan.json --jira-timezone JIRA_TZ [--start D --end D] [--timezone TZ] [--leave D ...] [--half-day D ...]`
 8. Show the employee the Markdown report exactly as printed. Keep anything
    you add short; do not repeat each finding. See `references/reporting-format.md`.
 9. If the report starts with an **Incomplete data** warning, say so plainly.

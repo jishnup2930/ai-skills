@@ -22,7 +22,8 @@ the Jira connector's general write tool.
 /jira-worklog:jira-worklog 2026-11-16 2026-11-20
 ```
 
-It asks whether any day was leave, and whether to use Slack. Then you get a
+It asks whether any day was leave or a half day, and whether to use Slack.
+On a half day, anything from 3.5h to 7h is fine. Then you get a
 short report:
 
 ```
@@ -144,7 +145,7 @@ Defaults are in [config/defaults.json](skills/jira-worklog/config/defaults.json)
 
 Override per organisation (`JIRA_WORKLOG_AUDITOR_CONFIG`), per employee
 (`~/.config/jira-worklog-auditor/config.json`), or per run (`--timezone`,
-`--leave`, `--config`).
+`--leave`, `--half-day`, `--config`).
 
 ## Limits
 
@@ -179,6 +180,8 @@ Tests use made-up data and a fake Jira; they never contact Jira.
 
 ## Changelog
 
+- **0.9.0:** half-day leave: the day's target is halved, and 3.5h–7h
+  counts as fine.
 - **0.8.0:** ticket date fields are set by name (Target start, Target end)
   and their IDs are looked up on your Jira site at each run, so no field
   IDs are stored or need to be shared.

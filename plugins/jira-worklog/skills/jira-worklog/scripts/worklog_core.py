@@ -390,3 +390,9 @@ def normalise_input(data: dict[str, Any], config: dict[str, Any]
                 continue
             worklogs.append(log)
     return worklogs, warnings, dropped
+
+
+def day_target(config: dict[str, Any], day: str) -> int:
+    """Target seconds for one YYYY-MM-DD day: half the daily target on a half-day leave."""
+    target = config["daily_target_seconds"]
+    return target // 2 if day in config.get("half_day_leave", []) else target

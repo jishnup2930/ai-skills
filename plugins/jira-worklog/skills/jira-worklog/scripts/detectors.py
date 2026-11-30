@@ -15,7 +15,7 @@ from typing import Any
 
 from zoneinfo import ZoneInfo
 
-from worklog_core import ISSUE_KEY_RE, Worklog, hours, parse_time_of_day
+from worklog_core import ISSUE_KEY_RE, Worklog, day_target, hours, parse_time_of_day
 
 HIGH = "HIGH CONFIDENCE"
 POSSIBLE = "POSSIBLE"
@@ -156,12 +156,14 @@ def summarise_days(worklogs: list[Worklog], start: date, end: date,
             by_day[w.work_date].append(w)
     holidays = set(config["holidays"])
     leave = set(config["leave_days"])
-    target = config["daily_target_seconds"]
+    half = set(config.get("half_day_leave", []))
+    full = config["daily_target_seconds"]
     summaries = []
     day = start
     while day <= end:
         logs = by_day.get(day, [])
         total = sum(w.duration_seconds for w in logs)
+        target = day_target(config, day.isoformat())
         if day.weekday() >= 5:
             status = "WEEKEND"
         elif day.isoformat() in holidays:
@@ -172,6 +174,8 @@ def summarise_days(worklogs: list[Worklog], start: date, end: date,
             status = "MISSING"
         elif total < target:
             status = "BELOW TARGET"
+        elif day.isoformat() in half and total <= full:
+            status = "HALF DAY"  # anything from half to a full day is fine on a half-day leave
         elif total > target:
             status = "ABOVE TARGET"
         else:
@@ -184,9 +188,9 @@ def summarise_days(worklogs: list[Worklog], start: date, end: date,
 
 def detect_day_issues(days: list[DaySummary], config: dict[str, Any]) -> list[Finding]:
     """Missing, below-target and above-target weekdays."""
-    target = hours(config["daily_target_seconds"])
     findings = []
     for d in days:
+        target = hours(day_target(config, d.day.isoformat()))
         if d.status == "MISSING":
             findings.append(Finding(
                 "MISSING_DAY", "No worklog found", work_date=d.day))
@@ -276,7 +280,6 @@ def suggest_entries(findings: list[Finding], sessions: list[dict[str, Any]],
     local_tz = ZoneInfo(config["timezone"])
     jira_tz = ZoneInfo(config.get("jira_timezone") or config["timezone"])
     logged_by_key = logged_by_key or {}
-    target = config["daily_target_seconds"]
     limit = config["individual_limit_seconds"]
     day_start = parse_time_of_day(config["working_hours"]["start"])
     dated = {str(t.get("key", "")).upper(): t
@@ -305,7 +308,7 @@ def suggest_entries(findings: list[Finding], sessions: list[dict[str, Any]],
         raw = {k: (secs - logged_by_key.get((f.work_date, k), 0), text)
                for k, (secs, text) in raw.items()}
         entries: dict[str, tuple[int, str]] = {}
-        left = target - logged.get(f.work_date, 0)
+        left = day_target(config, day) - logged.get(f.work_date, 0)
         for key, (secs, text) in sorted(raw.items(), key=lambda kv: -kv[1][0]):
             secs = min(round(secs / QUARTER_HOUR) * QUARTER_HOUR, limit, left)
             if secs > 0:  # sessions under 7.5 min round to zero and are dropped

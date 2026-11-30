@@ -53,7 +53,9 @@ text), update author and property keys.
 
 Weekends are listed in the daily breakdown but are never counted as missing.
 Holidays come from configuration. The employee gives leave days for each run
-with `--leave`.
+with `--leave`, and half-day leave with `--half-day`. On a half day the target
+is halved (3.5h); anything from half to a full day is shown as `HALF DAY`
+and raises no finding.
 
 ## Configuration
 
