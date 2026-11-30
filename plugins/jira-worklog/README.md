@@ -17,9 +17,9 @@ the Jira connector's general write tool.
 ## How to use it
 
 ```
-/jira-worklog:jira-worklog                      # last Monday to Friday
-/jira-worklog:jira-worklog for last week
-/jira-worklog:jira-worklog 2026-11-16 2026-11-20
+/jira-worklog                      # last Monday to Friday
+/jira-worklog for last week
+/jira-worklog 2026-11-16 2026-11-20
 ```
 
 It asks whether any day was leave or a half day, and whether to use Slack.
@@ -119,7 +119,7 @@ In Claude Code:
 /plugin install jira-worklog@ai-skills
 ```
 
-Restart Claude Code, then run `/jira-worklog:jira-worklog`. To update later:
+Restart Claude Code, then run `/jira-worklog`. To update later:
 `/plugin marketplace update ai-skills`.
 
 ## What you need
@@ -180,7 +180,7 @@ Tests use made-up data and a fake Jira; they never contact Jira.
 
 ## Changelog
 
-- **0.10.0:** auto-logs are flagged only on factual evidence; late, after-hours
+- **0.10.0:** run it as just `/jira-worklog`; auto-logs are flagged only on factual evidence; late, after-hours
   and bulk entry are no longer flagged.
 - **0.9.0:** half-day leave: the day's target is halved, and 3.5h–7h
   counts as fine.

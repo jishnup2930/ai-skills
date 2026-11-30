@@ -5,16 +5,17 @@ in `skills/<skill-name>/SKILL.md` inside it.
 
 | Skill | Purpose | Invoke | Requires |
 |---|---|---|---|
-| [jira-worklog](jira-worklog/README.md) | Check your own Jira timesheet for a week, suggest what to log on short days, and fix worklogs only after you say yes | `/jira-worklog:jira-worklog` | Atlassian MCP connector, signed in as yourself |
+| [jira-worklog](jira-worklog/README.md) | Check your own Jira timesheet for a week, suggest what to log on short days, and fix worklogs only after you say yes | `/jira-worklog` | Atlassian MCP connector, signed in as yourself |
 
 ## Invoking skills
 
-Claude Code namespaces plugin skills as `/<plugin>:<skill>`. Type `/` and
-start typing the skill name to find it. Add arguments after the command, for
+Type `/` and the skill name, for example `/jira-worklog`. (The long form
+`/<plugin>:<skill>` also works, and is needed only if another command has
+the same name.) Add arguments after the command, for
 example:
 
 ```
-/jira-worklog:jira-worklog 2026-10-19 2026-10-23
+/jira-worklog 2026-10-19 2026-10-23
 ```
 
 To install a skill:

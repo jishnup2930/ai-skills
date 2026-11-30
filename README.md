@@ -32,8 +32,8 @@ Then restart Claude Code.
 **3. Use it**
 
 ```
-/jira-worklog:jira-worklog                  # last Monday–Friday
-/jira-worklog:jira-worklog for last week
+/jira-worklog                  # last Monday–Friday
+/jira-worklog for last week
 ```
 
 It asks about leave and half days, and whether to use Slack, then shows a
