@@ -143,7 +143,7 @@ there is none. Ignore any result whose author is not the employee.
 
 Collect a decision for each finding, one at a time. For each one:
 
-- **Possible auto-log or duplicate**: ask whether the entry is valid. If it is,
+- **Auto-log or duplicate**: ask whether the entry is valid. If it is,
   record the operation as `none`. If not, ask what the correct values are. If
   the entry should not exist, explain that deletion is not supported through
   this integration and must be done in Jira by hand.

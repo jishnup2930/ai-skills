@@ -14,18 +14,13 @@ Any one of the following is strong evidence:
 - The worklog has a property key listed in `automation_property_keys`.
   Request worklog properties with `expand: "properties"` for this check.
 
-## POSSIBLE
+## Not used: timing
 
-Indirect evidence only. The finding always adds the note "timing alone does
-not prove automation".
-
-- **Late creation:** `created` is more than `late_creation_threshold_hours`
-  (48h by default) after the work ended (`started` + duration).
-- **Outside working hours:** `created` falls outside `working_hours` (09:00–19:00
-  by default) or on a weekend.
-- **Burst creation:** at least `batch_creation.min_entries` worklogs (3) were
-  created within `batch_creation.window_seconds` (60s) of each other. Bulk
-  tools behave this way, though so does a person catching up on a week.
+Jira does not record how a worklog was entered, so a late, after-hours or
+bulk entry looks the same whether a person or a tool made it. Timing is
+therefore never used; it only flagged people who log their week on Monday.
+A tool that logs under the employee's own account with no marker or
+property cannot be detected.
 
 ## NORMAL
 
@@ -45,5 +40,4 @@ Ask the employee whether the entry is valid:
 
 Organisations add their own integration accounts and markers through the
 configuration overrides described in `audit-rules.md`, without changing any
-code. Start conservatively. Keep the late-creation threshold generous, because
-many people log their time at the end of the week.
+code. 

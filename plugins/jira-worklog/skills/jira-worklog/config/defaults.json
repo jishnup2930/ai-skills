@@ -3,8 +3,6 @@
   "daily_target_seconds": 25200,
   "individual_limit_seconds": 25200,
   "working_hours": {"start": "09:00", "end": "19:00"},
-  "late_creation_threshold_hours": 48,
-  "batch_creation": {"window_seconds": 60, "min_entries": 3},
   "automation_accounts": [],
   "automation_markers": [
     "automatically logged",

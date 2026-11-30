@@ -4,7 +4,7 @@ import unittest
 
 from fakes import WEEK, USER, config, raw_input, raw_log
 from audit_worklogs import run_audit
-from detectors import HIGH, POSSIBLE
+from detectors import HIGH
 
 SEVEN_H = 25200
 BOT = {"accountId": "bot-42", "displayName": "Timesheet Automation"}
@@ -29,24 +29,13 @@ class AutoLogTests(unittest.TestCase):
         finding = auto(run_audit(raw_input({"PROJ-1": [log]}), config(), *WEEK))["1"]
         self.assertEqual(finding.confidence, HIGH)
 
-    def test_creation_outside_working_hours_is_only_possible(self):
-        log = raw_log("1", "2026-10-26T09:00", 3600, created="2026-10-26T19:21")
-        finding = auto(run_audit(raw_input({"PROJ-1": [log]}), config(), *WEEK))["1"]
-        self.assertEqual(finding.confidence, POSSIBLE)
-        self.assertTrue(any("19:21" in e for e in finding.evidence))
-
-    def test_late_creation_alone_is_possible_not_high(self):
-        log = raw_log("1", "2026-10-26T09:00", 3600, created="2026-10-30T11:00")
-        finding = auto(run_audit(raw_input({"PROJ-1": [log]}), config(), *WEEK))["1"]
-        self.assertEqual(finding.confidence, POSSIBLE)
-        self.assertTrue(any("after the work" in e for e in finding.evidence))
-
-    def test_batch_creation_is_possible(self):
-        logs = [raw_log(str(i), f"2026-10-2{6 + i}T09:00", SEVEN_H,
-                        created="2026-10-30T17:00") for i in range(3)]
-        found = auto(run_audit(raw_input({"PROJ-1": logs}), config(), *WEEK))
-        self.assertEqual(set(found), {"0", "1", "2"})
-        self.assertTrue(all(f.confidence == POSSIBLE for f in found.values()))
+    def test_timing_alone_is_never_flagged(self):
+        late = raw_log("1", "2026-10-26T09:00", 3600, created="2026-10-30T11:00")
+        after_hours = raw_log("2", "2026-10-27T09:00", 3600, created="2026-10-27T23:21")
+        bulk = [raw_log(f"b{d}", f"2026-10-{d}T09:00", 3600, created="2026-10-30T17:00")
+                for d in (28, 29, 30)]
+        logs = [late, after_hours, *bulk]
+        self.assertEqual(auto(run_audit(raw_input({"PROJ-1": logs}), config(), *WEEK)), {})
 
     def test_normal_entry_is_not_flagged(self):
         log = raw_log("1", "2026-10-26T09:00", SEVEN_H, created="2026-10-26T16:00")

@@ -31,12 +31,11 @@ short report:
 | 2026-11-27 | Fri | 4.00h | BELOW TARGET |
 
 | ID | Date       | Issue   | Problem                                   | Action                          |
-| F1 | 2026-11-27 | PROJ-12 | Possible auto-log (entered 72h after ...) | Confirm it is valid, or ...     |
 | F2 | 2026-11-27 | —       | 4.00h logged of 7.00h                     | Log the missing time, or ...    |
 | F3 | 2026-11-27 | PROJ-12 | Suggested worklog: 3.00h · Login retries  | Log this? (yes / edit / skip)   |
 ```
 
-Reply per ID, for example `F1 valid, F3 yes, F2 none`. Nothing is written
+Reply per ID, for example `F3 yes, F2 none`. Nothing is written
 until you answer "Apply this exact change? (yes/no)" for that item.
 
 ## What it checks
@@ -44,8 +43,9 @@ until you answer "Apply this exact change? (yes/no)" for that item.
 - **Missing days** (no time logged) and **short days** (under 7h). Leave and
   holidays are skipped.
 - **Too much time:** one entry over 7h, or a day over 7h. Exactly 7h is fine.
-- **Possible auto-logs:** for example, an entry typed in days after the work.
-  This is a hint to check, not proof.
+- **Auto-logs:** only with real evidence: a bot or integration account, an
+  automation marker in the comment, or a property a tool set. Entering time
+  late (e.g. on Monday) is never flagged.
 - **Duplicates, empty descriptions, wrong dates** (weekend, future, leave day).
 
 Start times of your existing worklogs are **not** checked.
@@ -180,6 +180,8 @@ Tests use made-up data and a fake Jira; they never contact Jira.
 
 ## Changelog
 
+- **0.10.0:** auto-logs are flagged only on factual evidence; late, after-hours
+  and bulk entry are no longer flagged.
 - **0.9.0:** half-day leave: the day's target is halved, and 3.5h–7h
   counts as fine.
 - **0.8.0:** ticket date fields are set by name (Target start, Target end)

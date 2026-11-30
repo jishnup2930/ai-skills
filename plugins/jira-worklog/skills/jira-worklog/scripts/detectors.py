@@ -18,7 +18,6 @@ from zoneinfo import ZoneInfo
 from worklog_core import ISSUE_KEY_RE, Worklog, day_target, hours, parse_time_of_day
 
 HIGH = "HIGH CONFIDENCE"
-POSSIBLE = "POSSIBLE"
 NORMAL = "NORMAL"
 
 
@@ -63,30 +62,15 @@ def _matches_account(log: Worklog, accounts: list[str]) -> str | None:
     return None
 
 
-def _outside_hours(moment: datetime, config: dict[str, Any]) -> bool:
-    start = parse_time_of_day(config["working_hours"]["start"])
-    end = parse_time_of_day(config["working_hours"]["end"])
-    return moment.weekday() >= 5 or not start <= moment.time() <= end
+def classify_auto_log(log: Worklog, config: dict[str, Any]) -> tuple[str, list[str]]:
+    """Return ``(confidence, evidence)`` for one worklog.
 
-
-def _batch_members(worklogs: list[Worklog], config: dict[str, Any]) -> set[str]:
-    """Worklog IDs created in a burst (many entries within a few seconds)."""
-    window = timedelta(seconds=config["batch_creation"]["window_seconds"])
-    minimum = config["batch_creation"]["min_entries"]
-    created = sorted((w for w in worklogs if w.created), key=lambda w: w.created)
-    members: set[str] = set()
-    for i, first in enumerate(created):
-        group = [w for w in created[i:] if w.created - first.created <= window]
-        if len(group) >= minimum:
-            members.update(w.worklog_id for w in group)
-    return members
-
-
-def classify_auto_log(log: Worklog, config: dict[str, Any],
-                      batch_ids: set[str]) -> tuple[str, list[str]]:
-    """Return ``(confidence, evidence)`` for one worklog."""
+    Only facts count: a known automation account, a marker in the comment, or
+    a property set by a tool. Jira does not record how a worklog was entered,
+    so timing (late, after hours, in bulk) is never used: it flagged people
+    who simply log their week on Monday.
+    """
     strong: list[str] = []
-    weak: list[str] = []
     account = _matches_account(log, config["automation_accounts"])
     if account:
         strong.append(account)
@@ -97,33 +81,16 @@ def classify_auto_log(log: Worklog, config: dict[str, Any],
     for key in set(log.property_keys) & set(config["automation_property_keys"]):
         strong.append(f"worklog property '{key}' is a configured automation marker")
 
-    if log.created and log.started:
-        work_end = log.started + timedelta(seconds=log.duration_seconds)
-        delay = log.created - work_end
-        limit = timedelta(hours=config["late_creation_threshold_hours"])
-        if delay > limit:
-            weak.append(f"entered {delay.total_seconds() / 3600:.0f}h after the work")
-    if log.created and _outside_hours(log.created, config):
-        weak.append(f"created at {log.created:%a %H:%M}, outside configured "
-                    "working hours")
-    if log.worklog_id in batch_ids:
-        weak.append("created in a burst together with other worklogs")
-
-    if strong:
-        return HIGH, strong + weak
-    if weak:
-        return POSSIBLE, weak
-    return NORMAL, []
+    return (HIGH, strong) if strong else (NORMAL, [])
 
 
 def detect_auto_logs(worklogs: list[Worklog], config: dict[str, Any]) -> list[Finding]:
-    """Flag HIGH CONFIDENCE and POSSIBLE automatic worklogs."""
-    batch_ids = _batch_members(worklogs, config)
+    """Flag worklogs with factual evidence of automation."""
     findings = []
     for log in worklogs:
-        confidence, evidence = classify_auto_log(log, config, batch_ids)
+        confidence, evidence = classify_auto_log(log, config)
         if confidence != NORMAL:
-            findings.append(Finding("AUTO_LOG", "Possible auto-log",
+            findings.append(Finding("AUTO_LOG", "Auto-log",
                                     evidence, confidence, log.work_date,
                                     log.issue_key, [log.worklog_id]))
     return findings
