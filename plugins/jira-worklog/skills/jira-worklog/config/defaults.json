@@ -1,0 +1,31 @@
+{
+  "timezone": "Asia/Kolkata",
+  "daily_target_seconds": 25200,
+  "individual_limit_seconds": 25200,
+  "working_hours": {"start": "09:00", "end": "19:00"},
+  "late_creation_threshold_hours": 48,
+  "batch_creation": {"window_seconds": 60, "min_entries": 3},
+  "automation_accounts": [],
+  "automation_markers": [
+    "automatically logged",
+    "auto-logged",
+    "autolog",
+    "[automation]",
+    "logged by automation"
+  ],
+  "automation_property_keys": [],
+  "require_comment": true,
+  "duplicates": {
+    "start_window_minutes": 30,
+    "duration_tolerance_seconds": 900,
+    "comment_similarity": 0.8
+  },
+  "holidays": [],
+  "leave_days": [],
+  "slack_evidence": true,
+  "in_progress_statuses": ["In Progress", "In Development"],
+  "ticket_date_fields": {"start": [], "end": ["duedate"]},
+  "catch_all_jql": "",
+  "writes_enabled": false,
+  "deletion_allowed": false
+}

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local configuration and secrets: never commit
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
+config.local.json
+
+# Worklog exports and audit working files (contain employee data)
+raw.json
+fresh.json
+after.json
+plan.json
+approvals.json
+ops.json
+*.worklogs.json
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store

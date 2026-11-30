@@ -1,0 +1,15 @@
+{
+  "name": "company-ai-skills",
+  "description": "Company-wide Claude Code skills, each packaged as an independent plugin",
+  "owner": {
+    "name": "AI Platform Team"
+  },
+  "plugins": [
+    {
+      "name": "jira-worklog",
+      "source": "./plugins/jira-worklog",
+      "description": "Check your own Jira timesheet, suggest what to log on short days, and write worklogs only after you say yes",
+      "category": "productivity"
+    }
+  ]
+}
