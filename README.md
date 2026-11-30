@@ -7,21 +7,57 @@ Free, open-source Claude Code skills. Each skill is its own plugin under
 |---|---|
 | [jira-worklog](plugins/jira-worklog/README.md) | Checks your own Jira timesheet for a week, suggests what to log on short days, and writes worklogs only after you say yes |
 
-## Install
+## Get started
 
-In Claude Code:
+No GitHub account, clone, keys or IDs needed. Your Jira site, account,
+Slack ID and ticket date fields all come from your own sign-ins.
+
+**1. What you need**
+
+- Claude Code
+- Python 3.11 or newer, available as `python3`
+- In claude.ai → Settings → Connectors:
+  - **Atlassian**: sign in with your own Jira account (required)
+  - **Slack**: sign in with your own account (optional)
+
+**2. Install** in Claude Code:
 
 ```
 /plugin marketplace add jishnup2930/ai-skills
 /plugin install jira-worklog@ai-skills
 ```
 
-Restart Claude Code, then run `/jira-worklog:jira-worklog`. Each skill's
-README lists what it needs (for example, the Atlassian connector signed in as
-you). Nothing here contains keys, IDs or site details: every connection uses
-your own sign-in.
+Then restart Claude Code.
 
-To update later: `/plugin marketplace update ai-skills`.
+**3. Use it**
+
+```
+/jira-worklog:jira-worklog                  # last Monday–Friday
+/jira-worklog:jira-worklog for last week
+```
+
+It asks about leave and half days, and whether to use Slack, then shows a
+short report. Reply per item, for example `F2 yes, F3 skip`. Nothing is
+written to Jira without your yes.
+
+**Optional**
+
+- **Catch-all ticket** (e.g. "[Operation] …"): create
+  `~/.config/jira-worklog-auditor/config.json` containing
+  ```json
+  { "catch_all_jql": "assignee = currentUser() AND summary ~ \"Operation\"" }
+  ```
+- **Let Claude write the worklogs:** without this you get a list of changes
+  to make in Jira yourself. To turn it on, follow
+  [Turning on writes](plugins/jira-worklog/README.md#turning-on-writes).
+
+**Updates**
+
+```
+/plugin marketplace update ai-skills
+```
+
+Then restart Claude Code.
 
 ## For teams
 
