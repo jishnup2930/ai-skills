@@ -171,6 +171,7 @@ Tests use made-up data and a fake Jira; they never contact Jira.
 
 | File | What it does |
 |---|---|
+| `references/stage-b-corrections.md` | Write steps, loaded only when you approve a change |
 | `scripts/audit_worklogs.py` | Runs the audit, builds the report and the correction plan |
 | `scripts/detectors.py` | The checks, Slack hints and suggestions |
 | `scripts/local_sessions.py` | Reads local session times and branch names (never conversation text) and your commit messages |
@@ -180,6 +181,9 @@ Tests use made-up data and a fake Jira; they never contact Jira.
 
 ## Changelog
 
+- **0.11.0:** fewer tokens per run: Jira calls return only the fields the
+  scripts use, the field lookup reads one ticket, the timezone comes from one
+  small profile call, and the write steps load only when you approve a change.
 - **0.10.0:** run it as just `/jira-worklog`; auto-logs are flagged only on factual evidence; late, after-hours
   and bulk entry are no longer flagged.
 - **0.9.0:** half-day leave: the day's target is halved, and 3.5h–7h

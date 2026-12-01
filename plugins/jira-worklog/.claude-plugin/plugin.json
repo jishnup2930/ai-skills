@@ -1,7 +1,7 @@
 {
   "name": "jira-worklog",
   "displayName": "Jira Worklog Auditor",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Audits your own Jira worklogs, suggests what to log on short days, and applies only individually approved, verified changes through the Atlassian connector",
   "author": {
     "name": "jishnup2930"

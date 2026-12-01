@@ -289,7 +289,10 @@ def ticket_fields(config: dict[str, Any], response: Any = None) -> dict[str, Any
     returned under ``notFound`` and simply not used.
     """
     by_name: dict[str, str] = {}
-    nodes = response.get("issues", {}).get("nodes", []) if isinstance(response, dict) else []
+    data = response.get("data", response) if isinstance(response, dict) else {}
+    issues = data.get("issues") if isinstance(data, dict) else None
+    # searchJiraIssuesUsingJql nests issues under "nodes"; executeRead returns a plain list.
+    nodes = issues.get("nodes") or [] if isinstance(issues, dict) else issues or []
     for issue in nodes:
         custom = (issue.get("fields") or {}).get("customFields") or {}
         for name, f in custom.items():

@@ -22,6 +22,10 @@ class TicketFieldTests(unittest.TestCase):
         self.assertEqual(out["start"], [{"name": "Target start", "id": "customfield_1"}])
         self.assertEqual(out["notFound"], [])
 
+    def test_execute_read_shape_is_accepted(self):
+        slim = {"data": {"issues": RESPONSE["issues"]["nodes"]}}
+        self.assertEqual(ticket_fields(CONFIG, slim), ticket_fields(CONFIG, RESPONSE))
+
     def test_unknown_names_are_skipped(self):
         for response in [None, {}, "junk", {"issues": {"nodes": [{"fields": None}]}}]:
             out = ticket_fields(CONFIG, response)
