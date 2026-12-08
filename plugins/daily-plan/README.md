@@ -49,10 +49,13 @@ Any source that isn't connected is skipped, and the reply says so.
 
 ## What it never does
 
-- **Writes anything.** Every Gmail, Calendar, Slack and Jira write tool is
-  listed under `disallowed-tools` in `SKILL.md`, so Claude Code removes them
-  while the skill runs. They come back after your next message, so sending
-  mail through Claude elsewhere still works.
+- **Writes or sends anything.** Under `disallowed-tools` in `SKILL.md`,
+  Claude Code removes, while the skill runs: every Gmail, Calendar, Slack
+  and Jira write tool; the tools that open full mail and Slack bodies; and
+  shell, file, web and publishing tools. They come back after your next
+  message, so sending mail through Claude elsewhere still works. Tools from
+  connectors not listed there (for example a second Atlassian connector)
+  are not blocked.
 - **Quotes your messages.** Items are shown as who, what and the action.
 - **Shows customer data.** Account numbers, balances, phone numbers and
   similar are left out.
@@ -77,6 +80,8 @@ To update later: `/plugin marketplace update ai-skills`.
 
 - **Plans are suggestions.** Task lengths are estimates.
 - **Only the first 50 unread threads and 20 Slack mentions** are read.
+- **Slack mentions use the `to:` search modifier.** It hasn't been checked
+  against a known mention yet; if mentions you expect are missing, report it.
 - **New write tools aren't blocked automatically.** If a connector adds one,
   add it to `disallowed-tools` in `SKILL.md` and to the list in
   `tests/test_read_only.py`.

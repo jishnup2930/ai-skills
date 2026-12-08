@@ -13,6 +13,8 @@ WRITE_TOOLS = {
         "mark_message_spam", "mark_thread_spam", "unmark_message_spam", "unmark_thread_spam",
         "apply_sensitive_message_label", "apply_sensitive_thread_label",
         "download_gmail_attachment",
+        # Full bodies are where customer data sits; the skill needs only summaries.
+        "get_message", "get_thread", "get_draft", "list_drafts",
     ],
     "mcp__claude_ai_Google_Calendar__": [
         "create_event", "update_event", "delete_event", "respond_to_event",
@@ -24,11 +26,17 @@ WRITE_TOOLS = {
         "slack_add_list_record", "slack_update_list_record", "slack_add_list_comment",
         "slack_update_list_comment", "slack_get_file_upload_url", "slack_complete_file_upload",
         "slack_search_public_and_private",
+        "slack_read_thread", "slack_read_channel", "slack_read_file", "slack_read_canvas",
+        "slack_read_list", "slack_read_list_comments",
     ],
     "mcp__claude_ai_Atlassian_MCP__": [
         "executeWrite", "executeDestructive", "createJiraIssue", "editJiraIssue",
-        "transitionJiraIssue", "addOrEditJiraIssueComment",
+        "transitionJiraIssue", "addOrEditJiraIssueComment", "executeRead",
     ],
+    "mcp__claude-artifacts__": ["publish_version", "publish_files", "edit_version"],
+    "mcp__claude_ai_Claude_Docs__": ["batch", "update", "create"],
+    # Built-in tools that could save or send data elsewhere.
+    "": ["Bash", "Write", "Edit", "NotebookEdit", "WebFetch", "WebSearch"],
 }
 
 
@@ -44,9 +52,17 @@ def frontmatter():
 
 class ReadOnlyTest(unittest.TestCase):
     def test_every_write_tool_is_disallowed(self):
-        disallowed = set(frontmatter()["disallowed-tools"].split(", "))
+        disallowed = {t.strip() for t in frontmatter()["disallowed-tools"].split(",")}
         missing = [p + t for p, tools in WRITE_TOOLS.items() for t in tools if p + t not in disallowed]
         self.assertEqual(missing, [])
+
+    def test_jira_search_gets_cloud_id(self):
+        self.assertIn("cloudId", SKILL.read_text(encoding="utf-8"))
+
+    def test_slack_uses_mention_modifier(self):
+        text = SKILL.read_text(encoding="utf-8")
+        self.assertIn('filters: "to:<@ID>', text)
+        self.assertIn("No Slack mentions found", text)
 
     def test_runs_only_when_typed(self):
         self.assertEqual(frontmatter()["disable-model-invocation"], "true")
