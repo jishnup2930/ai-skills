@@ -50,12 +50,13 @@ Any source that isn't connected is skipped, and the reply says so.
 ## What it never does
 
 - **Writes or sends anything.** Under `disallowed-tools` in `SKILL.md`,
-  Claude Code removes, while the skill runs: every Gmail, Calendar, Slack
-  and Jira write tool; the tools that open full mail and Slack bodies; and
-  shell, file, web and publishing tools. They come back after your next
-  message, so sending mail through Claude elsewhere still works. Tools from
-  connectors not listed there (for example a second Atlassian connector)
-  are not blocked.
+  Claude Code removes, for the skill's first reply: every Gmail, Calendar,
+  Slack and Jira write tool; the tools that open full mail and Slack bodies;
+  shell, file and web tools; agents and other skills; and the artifact,
+  Docs, Data and Figma publishing tools present when it was written. They
+  come back after your next message, so sending mail through Claude
+  elsewhere still works; follow-up changes to the plan reuse what was
+  already read. Tools from any other connector are **not** blocked.
 - **Quotes your messages.** Items are shown as who, what and the action.
 - **Shows customer data.** Account numbers, balances, phone numbers and
   similar are left out.
@@ -79,9 +80,10 @@ To update later: `/plugin marketplace update ai-skills`.
 ## Limits
 
 - **Plans are suggestions.** Task lengths are estimates.
-- **Only the first 50 unread threads and 20 Slack mentions** are read.
-- **Slack mentions use the `to:` search modifier.** It hasn't been checked
-  against a known mention yet; if mentions you expect are missing, report it.
+- **Only the newest 50 unread threads and 20 Slack mentions** are read;
+  the reply says when there were more mail threads.
+- **The Slack mention search is unverified.** It searches for your mention
+  token; if mentions you expect are missing, report it.
 - **New write tools aren't blocked automatically.** If a connector adds one,
   add it to `disallowed-tools` in `SKILL.md` and to the list in
   `tests/test_read_only.py`.

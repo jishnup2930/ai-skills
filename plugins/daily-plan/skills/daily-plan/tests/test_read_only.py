@@ -4,6 +4,8 @@ import unittest
 
 SKILL = pathlib.Path(__file__).resolve().parents[1] / "SKILL.md"
 
+# Hand-maintained: a tool a connector adds later is not blocked until it is listed here
+# and in SKILL.md. Some Atlassian names may not exist on every server; listing them is harmless.
 WRITE_TOOLS = {
     "mcp__claude_ai_Gmail__": [
         "send_message", "reply", "forward", "create_draft", "update_draft", "delete_draft",
@@ -31,12 +33,18 @@ WRITE_TOOLS = {
     ],
     "mcp__claude_ai_Atlassian_MCP__": [
         "executeWrite", "executeDestructive", "createJiraIssue", "editJiraIssue",
-        "transitionJiraIssue", "addOrEditJiraIssueComment", "executeRead",
+        "transitionJiraIssue", "addOrEditJiraIssueComment", "executeRead", "addGraphContext",
     ],
-    "mcp__claude-artifacts__": ["publish_version", "publish_files", "edit_version"],
-    "mcp__claude_ai_Claude_Docs__": ["batch", "update", "create"],
+    "mcp__claude-artifacts__": [
+        "publish_version", "publish_files", "edit_version", "delete_artifact", "db_write",
+        "upload_asset", "reply_comment", "reply_shared_comment", "copy_file", "create_from_type",
+    ],
+    "mcp__claude_ai_Claude_Docs__": ["batch", "update", "create", "delete", "export"],
+    "mcp__claude_ai_Claude_Data__": ["share_connector", "share_live_queries"],
+    "mcp__figma__": ["send_feedback", "use_figma", "create_new_file"],
     # Built-in tools that could save or send data elsewhere.
-    "": ["Bash", "Write", "Edit", "NotebookEdit", "WebFetch", "WebSearch"],
+    # Agent/Skill would hand the work to something with its own, unblocked tools.
+    "": ["Bash", "Write", "Edit", "NotebookEdit", "WebFetch", "WebSearch", "Agent", "SendMessage", "Skill"],
 }
 
 
@@ -61,8 +69,16 @@ class ReadOnlyTest(unittest.TestCase):
 
     def test_slack_uses_mention_modifier(self):
         text = SKILL.read_text(encoding="utf-8")
-        self.assertIn('filters: "to:<@ID>', text)
-        self.assertIn("No Slack mentions found", text)
+        self.assertIn('keywords: ["<@ID>"]', text)
+        self.assertIn("mention search unverified", text)
+
+    def test_jira_uses_status_category(self):
+        text = SKILL.read_text(encoding="utf-8")
+        self.assertIn('statusCategory = \\"In Progress\\"', text)
+        self.assertNotIn("In Development", text)
+
+    def test_follow_ups_do_not_read_again(self):
+        self.assertIn("run `/daily-plan` again", SKILL.read_text(encoding="utf-8"))
 
     def test_runs_only_when_typed(self):
         self.assertEqual(frontmatter()["disable-model-invocation"], "true")

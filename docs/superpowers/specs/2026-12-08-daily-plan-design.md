@@ -63,11 +63,12 @@ The employee picked 1.
   stays active until the conversation ends.)
 - Sources, window = since the start of the last working day:
   - **Calendar**: `list_events` for today, primary calendar, ordered by start.
-  - **Gmail**: `search_threads` with `in:inbox is:unread` and threads where
-    the last message is not from the employee, `view: THREAD_VIEW_SUMMARY`.
+  - **Gmail**: `search_threads` with `in:inbox is:unread` (unread threads
+    rarely end with the employee's own message), `view: THREAD_VIEW_SUMMARY`.
     Never open full bodies by default; snippets are used only to decide the
     action and are never quoted.
-  - **Slack**: `slack_search_public` for messages mentioning the employee,
+  - **Slack**: `slack_search_public` for messages mentioning the employee
+    (mention token as a keyword; unverified live),
     concise format, no context. **Public channels only** (builder's call; the
     employee did not choose, and this matches `jira-worklog`).
   - **Jira**: assigned issues not done, in progress or due within 7 days,
