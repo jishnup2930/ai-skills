@@ -6,6 +6,7 @@ Free, open-source Claude Code skills. Each skill is its own plugin under
 | Skill | What it does |
 |---|---|
 | [jira-worklog](plugins/jira-worklog/README.md) | Checks your own Jira timesheet for a week, suggests what to log on short days, and writes worklogs only after you say yes |
+| [daily-plan](plugins/daily-plan/README.md) | Reads your calendar, inbox, Slack mentions and Jira tickets and gives you what needs you, a timed plan for today and what can wait. Read-only |
 
 ## Get started
 
@@ -25,15 +26,18 @@ Slack ID and ticket date fields all come from your own sign-ins.
 ```
 /plugin marketplace add jishnup2930/ai-skills
 /plugin install jira-worklog@ai-skills
+/plugin install daily-plan@ai-skills
 ```
 
-Then restart Claude Code.
+Install only the ones you want, then restart Claude Code. `daily-plan`
+also uses the **Gmail** and **Google Calendar** connectors.
 
 **3. Use it**
 
 ```
 /jira-worklog                  # last Monday–Friday
 /jira-worklog for last week
+/daily-plan                    # today's plan
 ```
 
 It asks about leave and half days, and whether to use Slack, then shows a
@@ -91,6 +95,7 @@ plugins/<name>/
 ```bash
 claude plugin validate .
 python3 -m unittest discover -s plugins/jira-worklog/skills/jira-worklog/tests -v
+python3 -m unittest discover -s plugins/daily-plan/skills/daily-plan/tests -v
 ```
 
 Tests use only the Python 3.11+ standard library and never contact Jira or
