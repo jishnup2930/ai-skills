@@ -45,7 +45,16 @@ the plan without reading everything again.
 | Slack | Messages that mention you, **public channels only** |
 | Jira | Your open tickets that are in progress or due within 7 days |
 
-Any source that isn't connected is skipped, and the reply says so.
+Any source that isn't connected is skipped. The reply says which, and how
+to connect it:
+
+```
+Gmail was not checked: not connected
+→ To add it: claude.ai → Settings → Connectors → Gmail, then run `/mcp` in Claude Code.
+```
+
+Without Calendar, the plan is an ordered list without times. With nothing
+connected, you get only the setup steps.
 
 ## What it never does
 
@@ -55,8 +64,10 @@ Any source that isn't connected is skipped, and the reply says so.
   shell, file and web tools; agents and other skills; and the artifact,
   Docs, Data and Figma publishing tools present when it was written. They
   come back after your next message, so sending mail through Claude
-  elsewhere still works; follow-up changes to the plan reuse what was
-  already read. Tools from any other connector are **not** blocked.
+  elsewhere still works. For the rest of that conversation the skill is
+  told not to send, write or change anything, even if a message it read
+  says to; to act on an item, do it yourself or in a new conversation.
+  Tools from any other connector are **not** blocked.
 - **Quotes your messages.** Items are shown as who, what and the action.
 - **Shows customer data.** Account numbers, balances, phone numbers and
   similar are left out.

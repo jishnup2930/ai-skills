@@ -80,6 +80,15 @@ class ReadOnlyTest(unittest.TestCase):
     def test_follow_ups_do_not_read_again(self):
         self.assertIn("run `/daily-plan` again", SKILL.read_text(encoding="utf-8"))
 
+    def test_missing_connector_gives_setup_steps(self):
+        text = SKILL.read_text(encoding="utf-8")
+        self.assertIn("claude.ai → Settings → Connectors", text)
+        self.assertIn("then run `/mcp`", text)
+        self.assertIn("No sources are connected", text)
+
+    def test_read_only_for_whole_conversation(self):
+        self.assertIn("for the rest of this conversation", SKILL.read_text(encoding="utf-8"))
+
     def test_runs_only_when_typed(self):
         self.assertEqual(frontmatter()["disable-model-invocation"], "true")
 
