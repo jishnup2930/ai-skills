@@ -10,6 +10,12 @@
       "source": "./plugins/jira-worklog",
       "description": "Check your own Jira timesheet, suggest what to log on short days, and write worklogs only after you say yes",
       "category": "productivity"
+    },
+    {
+      "name": "daily-plan",
+      "source": "./plugins/daily-plan",
+      "description": "See what needs you and get a timed plan for today from your calendar, inbox, Slack and Jira. Read-only",
+      "category": "productivity"
     }
   ]
 }

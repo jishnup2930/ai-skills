@@ -1,0 +1,18 @@
+{
+  "name": "daily-plan",
+  "displayName": "Daily Plan",
+  "version": "0.1.0",
+  "description": "Reads your calendar, inbox, Slack mentions and Jira tickets, then gives you what needs you, a timed plan for today and what can wait. Read-only",
+  "author": {
+    "name": "jishnup2930"
+  },
+  "keywords": [
+    "planning",
+    "calendar",
+    "gmail",
+    "slack",
+    "jira"
+  ],
+  "license": "MIT",
+  "repository": "https://github.com/jishnup2930/ai-skills"
+}
